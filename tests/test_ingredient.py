@@ -1,3 +1,5 @@
+# tests/test_ingredient.py
+
 import pytest
 import allure
 import time
@@ -35,11 +37,9 @@ class TestIngredient:
         modal = constructor_page.find_element(ConstructorPageLocators.MODAL_TITLE)
         assert modal is not None, "Модальное окно не появилось"
 
-        # Ищем кнопку закрытия
         close_buttons = constructor_page.find_elements(ConstructorPageLocators.CLOSE_MODAL_BUTTON)
         assert len(close_buttons) > 0, "Кнопка закрытия не найдена"
-        
-        # Кликаем по первой кнопке закрытия (в модальном окне)
+
         close_buttons[0].click()
 
         time.sleep(1)
@@ -53,18 +53,14 @@ class TestIngredient:
     def test_ingredient_counter_increases(self, driver, constructor_page):
         constructor_page.open()
 
-        # Находим булку
         bun = constructor_page.find_element(ConstructorPageLocators.BUN_ITEM)
         assert bun is not None, "Булка не найдена"
 
-        # Получаем текущий счетчик
         initial_count = constructor_page.get_ingredient_count(ConstructorPageLocators.BUN_ITEM)
 
-        # Добавляем булку
         constructor_page.add_bun_to_order()
         time.sleep(1)
 
-        # Проверяем, что счетчик увеличился
         new_count = constructor_page.get_ingredient_count(ConstructorPageLocators.BUN_ITEM)
 
         assert new_count > initial_count, f"Счетчик не увеличился: {initial_count} -> {new_count}"

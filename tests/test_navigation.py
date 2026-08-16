@@ -3,8 +3,7 @@
 import pytest
 import allure
 import time
-from selenium.webdriver.common.by import By
-from pages.locators import LoginPageLocators, ConstructorPageLocators
+from pages.locators import LoginPageLocators, ConstructorPageLocators, AccountPageLocators
 
 
 @allure.feature("Навигация")
@@ -50,13 +49,12 @@ class TestNavigation:
         login_page.wait_for_url_to_contain("/")
 
         account_page.open()
+        time.sleep(1)
         account_page.wait_for_url_to_contain("/account")
 
-        # Кликаем на "История заказов"
-        order_history_link = (By.XPATH, "//a[text()='История заказов']")
-        account_page.click_element(order_history_link)
+        account_page.click_element(AccountPageLocators.ORDER_HISTORY_LINK)
 
-        time.sleep(1)
+        time.sleep(2)
         result = account_page.wait_for_url_to_contain("/order-history")
         assert result, "Не произошел переход в историю заказов"
 
@@ -77,10 +75,8 @@ class TestNavigation:
         account_page.open()
         account_page.wait_for_url_to_contain("/account")
 
-        # Кликаем на кнопку "Выход"
-        logout_button = (By.XPATH, "//button[text()='Выход']")
-        account_page.click_element(logout_button)
-        time.sleep(1)
+        account_page.click_element(AccountPageLocators.LOGOUT_BUTTON)
+        time.sleep(2)
 
         result = login_page.wait_for_url_to_contain("/login")
         assert result, "Не произошел выход из аккаунта"
@@ -99,13 +95,10 @@ class TestNavigation:
         login_page.login(email, password)
         login_page.wait_for_url_to_contain("/")
 
-        # Переходим в личный кабинет
         constructor_page.click_element(LoginPageLocators.ACCOUNT_LINK)
         constructor_page.wait_for_url_to_contain("/account")
 
-        # Кликаем на "Конструктор"
-        constructor_link = (By.XPATH, "//a[contains(@href, '/')]//p[text()='Конструктор']/parent::a")
-        constructor_page.click_element(constructor_link)
+        constructor_page.click_constructor()
 
         time.sleep(1)
         assert "/" in driver.current_url or "stellarburgers" in driver.current_url, \

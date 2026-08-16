@@ -1,3 +1,5 @@
+# tests/test_feed.py
+
 import pytest
 import allure
 import time
@@ -40,7 +42,7 @@ class TestFeed:
         time.sleep(1)
 
         constructor_page.place_order()
-        time.sleep(2)
+        time.sleep(3)
 
         order_number = constructor_page.get_order_number()
         constructor_page.close_order_modal()
@@ -54,9 +56,11 @@ class TestFeed:
         order_numbers = feed_page.find_elements(FeedPageLocators.ORDER_NUMBER_IN_FEED)
         numbers_text = [el.text for el in order_numbers]
 
-        # Проверяем, что номер заказа есть в ленте
         assert any(order_number in num for num in numbers_text), \
             f"Заказ {order_number} не найден в ленте"
+
+        if access_token:
+            api_client.delete_user(access_token)
 
     @allure.story("Счетчики заказов")
     @allure.title("При создании нового заказа счётчик Выполнено за всё время увеличивается")
@@ -69,13 +73,11 @@ class TestFeed:
         login_page.login(email, password)
         login_page.wait_for_url_to_contain("/")
 
-        # Получаем текущее значение счетчика
         feed_page.open()
-        time.sleep(1)
+        time.sleep(2)
         total_before = feed_page.get_text(FeedPageLocators.COMPLETED_TOTAL)
         total_before = int(total_before) if total_before.isdigit() else 0
 
-        # Создаем заказ
         constructor_page.open()
         constructor_page.add_bun_to_order()
         time.sleep(1)
@@ -83,11 +85,10 @@ class TestFeed:
         time.sleep(1)
 
         constructor_page.place_order()
-        time.sleep(2)
+        time.sleep(3)
         constructor_page.close_order_modal()
         time.sleep(1)
 
-        # Получаем новое значение счетчика
         feed_page.open()
         time.sleep(3)
         total_after = feed_page.get_text(FeedPageLocators.COMPLETED_TOTAL)
@@ -95,6 +96,9 @@ class TestFeed:
 
         assert total_after > total_before, \
             f"Счетчик за все время не увеличился: {total_before} -> {total_after}"
+
+        if access_token:
+            api_client.delete_user(access_token)
 
     @allure.story("Счетчики заказов")
     @allure.title("При создании нового заказа счётчик Выполнено за сегодня увеличивается")
@@ -107,13 +111,11 @@ class TestFeed:
         login_page.login(email, password)
         login_page.wait_for_url_to_contain("/")
 
-        # Получаем текущее значение счетчика
         feed_page.open()
-        time.sleep(1)
+        time.sleep(2)
         today_before = feed_page.get_text(FeedPageLocators.COMPLETED_TODAY)
         today_before = int(today_before) if today_before.isdigit() else 0
 
-        # Создаем заказ
         constructor_page.open()
         constructor_page.add_bun_to_order()
         time.sleep(1)
@@ -121,11 +123,10 @@ class TestFeed:
         time.sleep(1)
 
         constructor_page.place_order()
-        time.sleep(2)
+        time.sleep(3)
         constructor_page.close_order_modal()
         time.sleep(1)
 
-        # Получаем новое значение счетчика
         feed_page.open()
         time.sleep(3)
         today_after = feed_page.get_text(FeedPageLocators.COMPLETED_TODAY)
@@ -133,6 +134,9 @@ class TestFeed:
 
         assert today_after > today_before, \
             f"Счетчик за сегодня не увеличился: {today_before} -> {today_after}"
+
+        if access_token:
+            api_client.delete_user(access_token)
 
     @allure.story("Раздел В работе")
     @allure.title("После оформления заказа его номер появляется в разделе В работе")
@@ -145,25 +149,25 @@ class TestFeed:
         login_page.login(email, password)
         login_page.wait_for_url_to_contain("/")
 
-        # Создаем заказ
         constructor_page.add_bun_to_order()
         time.sleep(1)
         constructor_page.add_ingredient_to_order(ConstructorPageLocators.SAUCE_ITEM)
         time.sleep(1)
 
         constructor_page.place_order()
-        time.sleep(2)
+        time.sleep(3)
         order_number = constructor_page.get_order_number()
         constructor_page.close_order_modal()
         time.sleep(1)
 
-        # Переходим в ленту заказов
         feed_page.open()
         time.sleep(3)
 
-        # Ищем заказ в разделе "В работе"
         orders_in_work = feed_page.find_elements(FeedPageLocators.ORDERS_IN_WORK)
         order_numbers_in_work = [el.text for el in orders_in_work]
 
         assert order_number in order_numbers_in_work, \
             f"Заказ {order_number} не найден в разделе 'В работе'"
+
+        if access_token:
+            api_client.delete_user(access_token)
