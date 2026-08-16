@@ -1,73 +1,88 @@
-# Файл с фикстурами
-
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
-from webdriver_manager.chrome import ChromeDriverManager
-from webdriver_manager.firefox import GeckoDriverManager
-from selenium.webdriver.chrome.service import Service as ChromeService
-from selenium.webdriver.firefox.service import Service as FirefoxService
-from config import BASE_URL, TEST_USER_EMAIL, TEST_USER_PASSWORD
+from api_client import APIClient
+from config import BASE_URL
 
-
-def pytest_addoption(parser):
-    # Добавляем кастомные опции для запуска тестов
-    parser.addoption(
-        "--browser",
-        action="store",
-        default="chrome",
-        help="Browser: chrome or firefox"
-    )
-    parser.addoption(
-        "--headless",
-        action="store_true",
-        default=False,
-        help="Run browser in headless mode"
-    )
-
-
-@pytest.fixture(scope="function")
+# Фикстуры для драйверов
+@pytest.fixture(params=["chrome", "firefox"])
 def driver(request):
-    # Фикстура для создания драйвера. Поддерживает Chrome и Firefox.
-
-    browser = request.config.getoption("--browser")
-    headless = request.config.getoption("--headless")
-
-    if browser.lower() == "firefox":
-        options = FirefoxOptions()
-        if headless:
-            options.add_argument("--headless")
-        service = FirefoxService(GeckoDriverManager().install())
-        driver = webdriver.Firefox(service=service, options=options)
-    else:
+    browser_name = request.param
+    if browser_name == "chrome":
         options = ChromeOptions()
-        if headless:
-            options.add_argument("--headless")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
         options.add_argument("--window-size=1920,1080")
-        service = ChromeService(ChromeDriverManager().install())
-        driver = webdriver.Chrome(service=service, options=options)
-
-    driver.maximize_window()
-    driver.implicitly_wait(5)
+        # options.add_argument("--headless")  # Для CI можно раскомментировать
+        driver = webdriver.Chrome(options=options)
+    elif browser_name == "firefox":
+        options = FirefoxOptions()
+        options.add_argument("--width=1920")
+        options.add_argument("--height=1080")
+        # options.add_argument("--headless")  # Для CI можно раскомментировать
+        driver = webdriver.Firefox(options=options)
+    else:
+        raise ValueError("Unsupported browser")
     yield driver
     driver.quit()
 
+# Фикстура для API-клиента
+@pytest.fixture
+def api_client():
+    return APIClient()
+
+# Фикстура для создания и удаления тестового пользователя
+@pytest.fixture
+def test_user(api_client):
+    email, password, name, access_token = api_client.create_test_user()
+    if not email:
+        pytest.fail("Failed to create test user via API")
+    yield email, password, name
+    if access_token:
+        api_client.delete_user(access_token)
+
+# Фикстура для получения токена авторизации
+@pytest.fixture
+def auth_token(api_client, test_user):
+    email, password, name = test_user
+    response = api_client.login_user(email, password)
+    if response.status_code == 200:
+        token = response.json().get("accessToken")
+        return token
+    else:
+        return None
+
+# Фикстуры для страниц
+@pytest.fixture
+def login_page(driver):
+    from pages.login_page import LoginPage
+    return LoginPage(driver)
 
 @pytest.fixture
-def base_url():
-    # Фикстура с базовым URL
-
-    return BASE_URL
-
+def register_page(driver):
+    from pages.register_page import RegisterPage
+    return RegisterPage(driver)
 
 @pytest.fixture
-def test_user():
-    # Фикстура с тестовыми данными пользователя
-    
-    return {
-        "email": TEST_USER_EMAIL,
-        "password": TEST_USER_PASSWORD
-    }
+def forgot_password_page(driver):
+    from pages.forgot_password_page import ForgotPasswordPage
+    return ForgotPasswordPage(driver)
+
+@pytest.fixture
+def account_page(driver):
+    from pages.account_page import AccountPage
+    return AccountPage(driver)
+
+@pytest.fixture
+def history_page(driver):
+    from pages.history_page import HistoryPage
+    return HistoryPage(driver)
+
+@pytest.fixture
+def constructor_page(driver):
+    from pages.constructor_page import ConstructorPage
+    return ConstructorPage(driver)
+
+@pytest.fixture
+def feed_page(driver):
+    from pages.feed_page import FeedPage
+    return FeedPage(driver)

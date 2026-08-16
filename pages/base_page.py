@@ -1,103 +1,42 @@
-# Базовый класс для всех Page Object. 
-
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
-import allure
-
+from selenium.common.exceptions import TimeoutException, NoSuchElementException
 
 class BasePage:
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
 
-    @allure.step("Открыть URL: {url}")
-    def open_url(self, url):
-       # Открывает указанный URL
+    def find_element(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(EC.presence_of_element_located(locator))
 
-        self.driver.get(url)
-        return self
+    def find_elements(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(EC.presence_of_all_elements_located(locator))
 
-    def _wait_for_element(self, locator, timeout=10):
-        # Ожидает появления элемента на странице
-
-        return WebDriverWait(self.driver, timeout).until(
-            EC.presence_of_element_located(locator)
-        )
-
-    def _wait_for_clickable(self, locator, timeout=10):
-        # Ожидает, когда элемент станет кликабельным
-
-        return WebDriverWait(self.driver, timeout).until(
-            EC.element_to_be_clickable(locator)
-        )
-
-    def _click(self, locator):
-        # Кликает по элементу
-
-        element = self._wait_for_clickable(locator)
+    def click_element(self, locator, timeout=10):
+        element = self.find_element(locator, timeout)
         element.click()
 
-    def _input_text(self, locator, text):
-        # Вводит текст в поле ввода
-
-        element = self._wait_for_element(locator)
+    def send_keys_to_element(self, locator, text, timeout=10):
+        element = self.find_element(locator, timeout)
         element.clear()
         element.send_keys(text)
 
-    def _get_text(self, locator):
-        # Получает текст элемента
+    def get_text(self, locator, timeout=10):
+        return self.find_element(locator, timeout).text
 
-        return self._wait_for_element(locator).text
+    def get_attribute(self, locator, attribute, timeout=10):
+        return self.find_element(locator, timeout).get_attribute(attribute)
 
-    def _is_visible(self, locator, timeout=10):
-        # Проверяет, виден ли элемент на странице
-
+    def is_element_present(self, locator, timeout=1):
         try:
-            WebDriverWait(self.driver, timeout).until(
-                EC.visibility_of_element_located(locator)
-            )
+            self.find_element(locator, timeout)
             return True
         except TimeoutException:
             return False
 
-    def _is_present(self, locator, timeout=5):
-        # Проверяет, присутствует ли элемент в DOM
+    def wait_for_url_to_contain(self, partial_url, timeout=10):
+        WebDriverWait(self.driver, timeout).until(EC.url_contains(partial_url))
 
-        try:
-            WebDriverWait(self.driver, timeout).until(
-                EC.presence_of_element_located(locator)
-            )
-            return True
-        except TimeoutException:
-            return False
-
-    def _wait_until_invisible(self, locator, timeout=10):
-        # Ожидает, пока элемент станет невидимым
-
-        WebDriverWait(self.driver, timeout).until(
-            EC.invisibility_of_element_located(locator)
-        )
-
-    def _get_current_url(self):
-        # Получает текущий URL
-
-        return self.driver.current_url
-
-    def _drag_and_drop(self, source_locator, target_locator):
-        # Перетаскивает элемент из источника в цель
-
-        from selenium.webdriver.common.action_chains import ActionChains
-        source = self._wait_for_element(source_locator)
-        target = self._wait_for_element(target_locator)
-        ActionChains(self.driver).drag_and_drop(source, target).perform()
-
-    def _find_elements(self, locator):
-        # Находит все элементы по локатору
-
-        return self.driver.find_elements(*locator)
-
-    def _refresh(self):
-        # Обновляет страницу
-        
-        self.driver.refresh()
+    def wait_for_element_visible(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(locator))

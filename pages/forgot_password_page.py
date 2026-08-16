@@ -1,51 +1,28 @@
-# Page Object для страницы восстановления пароля.
-
-import allure
 from pages.base_page import BasePage
-from locators.forgot_password_page_locators import ForgotPasswordPageLocators
+from pages.locators import ForgotPasswordPageLocators
+from config import BASE_URL
 
 class ForgotPasswordPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
+        self.url = BASE_URL + "forgot-password"
+        self.locators = ForgotPasswordPageLocators()
 
-    @allure.step("Открыть страницу восстановления пароля")
-    def open(self, base_url):
-        # Открывает страницу восстановления пароля
+    def open(self):
+        self.driver.get(self.url)
 
-        self.open_url(f"{base_url}/forgot-password")
+    def recover_password(self, email):
+        self.send_keys_to_element(self.locators.EMAIL_INPUT, email)
+        self.click_element(self.locators.RECOVER_BUTTON)
 
-    @allure.step("Ввести email")
-    def enter_email(self, email):
-        # Ввод email для восстановления
+    def click_show_password(self):
+        self.click_element(self.locators.SHOW_PASSWORD_BUTTON)
 
-        self._input_text(ForgotPasswordPageLocators.EMAIL_INPUT, email)
-
-    @allure.step("Кликнуть 'Восстановить'")
-    def click_restore(self):
-        # Клик по кнопке восстановления
-
-        self._click(ForgotPasswordPageLocators.RESTORE_BUTTON)
-
-    @allure.step("Кликнуть по иконке показа/скрытия пароля")
-    def click_password_toggle(self):
-        # Клик по иконке для показа/скрытия пароля
-
-        self._click(ForgotPasswordPageLocators.PASSWORD_TOGGLE_ICON)
-
-    @allure.step("Проверить, что открыта страница восстановления")
-    def is_forgot_password_page_open(self):
-        # Проверка, что мы на странице восстановления
-
-        return self._is_visible(ForgotPasswordPageLocators.HEADER_TEXT)
-
-    @allure.step("Проверить, что открыта страница сброса пароля")
-    def is_reset_password_page_open(self):
-        # Проверка, что мы на странице сброса пароля
-
-        return self._is_visible(ForgotPasswordPageLocators.NEW_PASSWORD_INPUT)
-
-    @allure.step("Проверить, что поле пароля активно")
     def is_password_field_active(self):
-        # Проверка, что поле пароля подсвечено (активно)
-        
-        return self._is_visible(ForgotPasswordPageLocators.PASSWORD_FIELD_ACTIVE)
+        return self.find_element(self.locators.PASSWORD_INPUT).get_attribute("class") == "input__textfield text_type_main-default input__textfield_type_password input__textfield_has_icon input__textfield_has_placeholder"
+
+    def wait_for_password_field_visible(self):
+        self.wait_for_element_visible(self.locators.PASSWORD_INPUT)
+
+    def wait_for_reset_page(self):
+        self.wait_for_url_to_contain("/reset-password")
