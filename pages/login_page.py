@@ -2,6 +2,7 @@ from pages.base_page import BasePage
 from pages.locators import LoginPageLocators
 from config import BASE_URL
 
+
 class LoginPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
@@ -21,9 +22,3 @@ class LoginPage(BasePage):
 
     def click_forgot_password_link(self):
         self.click_element(self.locators.FORGOT_PASSWORD_LINK)
-
-    def is_login_button_present(self):
-        return self.is_element_present(self.locators.LOGIN_BUTTON)
-
-    def wait_for_login_page(self):
-        self.wait_for_url_to_contain("/login")

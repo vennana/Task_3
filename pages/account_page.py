@@ -1,6 +1,9 @@
+# pages/account_page.py
+
 from pages.base_page import BasePage
 from pages.locators import AccountPageLocators
 from config import BASE_URL
+
 
 class AccountPage(BasePage):
     def __init__(self, driver):

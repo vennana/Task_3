@@ -1,6 +1,10 @@
+# api_client.py
+
 import requests
 import json
-from config import BASE_URL, REGISTER_ENDPOINT, LOGIN_ENDPOINT, USER_ENDPOINT
+import random
+from config import BASE_URL
+
 
 class APIClient:
     def __init__(self):
@@ -8,37 +12,50 @@ class APIClient:
         self.session = requests.Session()
 
     def register_user(self, email, password, name):
+        """Регистрация нового пользователя"""
         data = {
             "email": email,
             "password": password,
             "name": name
         }
-        response = self.session.post(self.base_url + REGISTER_ENDPOINT, data=json.dumps(data))
+        # Правильный эндпоинт для регистрации
+        response = self.session.post(
+            self.base_url + "api/auth/register",
+            json=data
+        )
+        print(f"Register response status: {response.status_code}")
+        print(f"Register response body: {response.text}")
         return response
 
     def login_user(self, email, password):
+        """Авторизация пользователя"""
         data = {
             "email": email,
             "password": password
         }
-        response = self.session.post(self.base_url + LOGIN_ENDPOINT, data=json.dumps(data))
+        # Правильный эндпоинт для логина
+        response = self.session.post(
+            self.base_url + "api/auth/login",
+            json=data
+        )
         return response
 
     def delete_user(self, access_token):
+        """Удаление пользователя"""
         if access_token:
             self.session.headers.update({"Authorization": access_token})
-            response = self.session.delete(self.base_url + USER_ENDPOINT)
+            response = self.session.delete(self.base_url + "api/auth/user")
             return response
         return None
 
     def create_test_user(self):
-        import random
+        """Создание тестового пользователя"""
         email = f"test_user_{random.randint(100000, 999999)}@example.com"
         password = "Password123!"
         name = "Test User"
         response = self.register_user(email, password, name)
         if response.status_code == 200:
-            access_token = response.json().get("accessToken")
+            data = response.json()
+            access_token = data.get("accessToken")
             return email, password, name, access_token
-        else:
-            return None, None, None, None
+        return None, None, None, None

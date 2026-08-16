@@ -2,6 +2,7 @@ from pages.base_page import BasePage
 from pages.locators import FeedPageLocators
 from config import BASE_URL
 
+
 class FeedPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
@@ -29,6 +30,3 @@ class FeedPage(BasePage):
 
     def get_orders_in_work(self):
         return self.find_elements(self.locators.ORDERS_IN_WORK)
-
-    def wait_for_feed_page(self):
-        self.wait_for_url_to_contain("/feed")

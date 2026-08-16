@@ -1,7 +1,7 @@
 from pages.base_page import BasePage
 from pages.locators import ConstructorPageLocators
 from config import BASE_URL
-import time
+
 
 class ConstructorPage(BasePage):
     def __init__(self, driver):
@@ -16,21 +16,31 @@ class ConstructorPage(BasePage):
         self.driver.get(BASE_URL)
 
     def click_feed(self):
-        self.click_element(self.locators.FEED_LINK)  # Добавить локатор
+        self.click_element(self.locators.FEED_LINK)
 
-    def click_on_ingredient(self, ingredient_locator):
-        self.click_element(ingredient_locator)
-
-    def get_ingredient_counter(self, ingredient_locator):
-        # Находим родителя ингредиента и ищем внутри счетчик
-        ingredient = self.find_element(ingredient_locator)
-        return ingredient.find_element(*self.locators.INGREDIENT_COUNTER).text
+    def add_bun_to_order(self):
+        """Добавляет булку в заказ"""
+        bun = self.find_element(self.locators.BUN_ITEM)
+        if bun:
+            bun.click()
+            self.wait_for_element_visible(self.locators.MODAL_TITLE)
+            close_buttons = self.find_elements(self.locators.CLOSE_MODAL_BUTTON)
+            if close_buttons:
+                close_buttons[0].click()
+            return True
+        return False
 
     def add_ingredient_to_order(self, ingredient_locator):
-        self.click_element(ingredient_locator)
-        # Ждем появления модального окна
-        self.wait_for_element_visible(self.locators.ADD_INGREDIENT_BUTTON)
-        self.click_element(self.locators.ADD_INGREDIENT_BUTTON)
+        """Добавляет ингредиент в заказ"""
+        ingredient = self.find_element(ingredient_locator)
+        if ingredient:
+            ingredient.click()
+            self.wait_for_element_visible(self.locators.MODAL_TITLE)
+            close_buttons = self.find_elements(self.locators.CLOSE_MODAL_BUTTON)
+            if close_buttons:
+                close_buttons[0].click()
+            return True
+        return False
 
     def place_order(self):
         self.click_element(self.locators.ORDER_BUTTON)
@@ -39,13 +49,16 @@ class ConstructorPage(BasePage):
         return self.get_text(self.locators.ORDER_NUMBER_MODAL)
 
     def close_order_modal(self):
-        self.click_element(self.locators.CLOSE_MODAL_BUTTON)
-
-    def close_ingredient_modal(self):
-        self.click_element(self.locators.CLOSE_MODAL_BUTTON)
+        close_buttons = self.find_elements(self.locators.CLOSE_MODAL_BUTTON)
+        if close_buttons:
+            close_buttons[0].click()
 
     def is_order_modal_visible(self):
         return self.is_element_present(self.locators.ORDER_NUMBER_MODAL)
 
-    def wait_for_constructor_page(self):
-        self.wait_for_url_to_contain("/")
+    def get_ingredient_count(self, ingredient_locator):
+        ingredient = self.find_element(ingredient_locator)
+        if ingredient:
+            counter = ingredient.find_element(*self.locators.INGREDIENT_COUNTER)
+            return int(counter.text) if counter.text.isdigit() else 0
+        return 0

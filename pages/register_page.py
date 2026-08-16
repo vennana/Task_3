@@ -2,6 +2,7 @@ from pages.base_page import BasePage
 from pages.locators import RegisterPageLocators
 from config import BASE_URL
 
+
 class RegisterPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
@@ -19,6 +20,3 @@ class RegisterPage(BasePage):
 
     def click_login_link(self):
         self.click_element(self.locators.LOGIN_LINK)
-
-    def wait_for_register_page(self):
-        self.wait_for_url_to_contain("/register")
