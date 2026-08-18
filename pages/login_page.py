@@ -1,3 +1,5 @@
+# pages/login_page.py
+
 from pages.base_page import BasePage
 from pages.locators import LoginPageLocators
 from config import BASE_URL
@@ -10,7 +12,7 @@ class LoginPage(BasePage):
         self.locators = LoginPageLocators()
 
     def open(self):
-        self.driver.get(self.url)
+        self.open_page(self.url)
 
     def login(self, email, password):
         self.send_keys_to_element(self.locators.EMAIL_INPUT, email)
@@ -22,3 +24,6 @@ class LoginPage(BasePage):
 
     def click_forgot_password_link(self):
         self.click_element(self.locators.FORGOT_PASSWORD_LINK)
+
+    def wait_for_login_page(self):
+        return self.wait_for_url_to_contain("/login")

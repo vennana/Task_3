@@ -12,7 +12,7 @@ class AccountPage(BasePage):
         self.locators = AccountPageLocators()
 
     def open(self):
-        self.driver.get(self.url)
+        self.open_page(self.url)
 
     def click_order_history(self):
         self.click_element(self.locators.ORDER_HISTORY_LINK)
@@ -21,4 +21,4 @@ class AccountPage(BasePage):
         self.click_element(self.locators.LOGOUT_BUTTON)
 
     def wait_for_account_page(self):
-        self.wait_for_url_to_contain("/account")
+        return self.wait_for_url_to_contain("/account")

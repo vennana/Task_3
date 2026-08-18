@@ -1,3 +1,5 @@
+# pages/register_page.py
+
 from pages.base_page import BasePage
 from pages.locators import RegisterPageLocators
 from config import BASE_URL
@@ -10,7 +12,7 @@ class RegisterPage(BasePage):
         self.locators = RegisterPageLocators()
 
     def open(self):
-        self.driver.get(self.url)
+        self.open_page(self.url)
 
     def register(self, name, email, password):
         self.send_keys_to_element(self.locators.NAME_INPUT, name)
