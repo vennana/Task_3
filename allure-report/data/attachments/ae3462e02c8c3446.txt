@@ -1,0 +1,2 @@
+Register response status: 200
+Register response body: {"success":true,"user":{"email":"test_user_248107@example.com","name":"Test User"},"accessToken":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhODIxNDAwM2E5MzA4MDAxYjU4ODUyNSIsImlhdCI6MTc4NjkwOTY5NiwiZXhwIjoxNzg2OTEwODk2fQ.H-GOxaCRviIjlitNKzJyWh2ep9xLyuoLbHq7_v5t6Uw","refreshToken":"eb5e562ec531c97468958ecdc41da60ce712fb2bdca67d236603f8fbe6a890c528a79e902f2b3b69"}

@@ -1,8 +1,17 @@
+# conftest.py
+
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
 from api_client import APIClient
+from pages.login_page import LoginPage
+from pages.register_page import RegisterPage
+from pages.forgot_password_page import ForgotPasswordPage
+from pages.account_page import AccountPage
+from pages.history_page import HistoryPage
+from pages.constructor_page import ConstructorPage
+from pages.feed_page import FeedPage
 
 
 def pytest_addoption(parser):
@@ -26,12 +35,17 @@ def driver(request):
     if browser_name == "chrome":
         options = ChromeOptions()
         options.add_argument("--window-size=1920,1080")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--no-sandbox")
         driver = webdriver.Chrome(options=options)
+        driver.implicitly_wait(2)
+        
     elif browser_name == "firefox":
         options = FirefoxOptions()
         options.add_argument("--width=1920")
         options.add_argument("--height=1080")
         driver = webdriver.Firefox(options=options)
+        driver.implicitly_wait(2)
     else:
         raise ValueError(f"Unsupported browser: {browser_name}")
 
@@ -46,41 +60,34 @@ def api_client():
 
 @pytest.fixture
 def login_page(driver):
-    from pages.login_page import LoginPage
     return LoginPage(driver)
 
 
 @pytest.fixture
 def register_page(driver):
-    from pages.register_page import RegisterPage
     return RegisterPage(driver)
 
 
 @pytest.fixture
 def forgot_password_page(driver):
-    from pages.forgot_password_page import ForgotPasswordPage
     return ForgotPasswordPage(driver)
 
 
 @pytest.fixture
 def account_page(driver):
-    from pages.account_page import AccountPage
     return AccountPage(driver)
 
 
 @pytest.fixture
 def history_page(driver):
-    from pages.history_page import HistoryPage
     return HistoryPage(driver)
 
 
 @pytest.fixture
 def constructor_page(driver):
-    from pages.constructor_page import ConstructorPage
     return ConstructorPage(driver)
 
 
 @pytest.fixture
 def feed_page(driver):
-    from pages.feed_page import FeedPage
     return FeedPage(driver)
