@@ -9,4 +9,5 @@ __pycache__/
 .vscode/
 *.html
 nul
-*.nul
+*.nulallure-results/
+allure-results/
