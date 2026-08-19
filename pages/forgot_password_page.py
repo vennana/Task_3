@@ -1,20 +1,25 @@
+from config import BASE_URL
 from pages.base_page import BasePage
 from pages.locators import ForgotPasswordPageLocators
-from config import BASE_URL
 
 
 class ForgotPasswordPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
-        self.url = BASE_URL + "forgot-password"
         self.locators = ForgotPasswordPageLocators()
 
     def open(self):
-        self.driver.get(self.url)
+        self.open_page(BASE_URL + "forgot-password")
 
     def recover_password(self, email):
-        self.send_keys_to_element(self.locators.EMAIL_INPUT, email)
-        self.click_element(self.locators.RECOVER_BUTTON)
+        self.type_text(self.locators.EMAIL, email)
+        self.click(self.locators.RECOVER_BUTTON)
 
-    def click_show_password(self):
-        self.click_element(self.locators.SHOW_PASSWORD_BUTTON)
+    def enter_password(self, password):
+        self.type_text(self.locators.PASSWORD, password)
+
+    def show_password(self):
+        self.click(self.locators.SHOW_PASSWORD)
+
+    def password_type_is_text(self):
+        return self.find_element(self.locators.PASSWORD).get_attribute("type") == "text"

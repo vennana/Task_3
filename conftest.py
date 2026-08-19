@@ -1,61 +1,70 @@
-# conftest.py
+import random
 
 import pytest
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options as ChromeOptions
-from selenium.webdriver.firefox.options import Options as FirefoxOptions
+
 from api_client import APIClient
-from pages.login_page import LoginPage
-from pages.register_page import RegisterPage
-from pages.forgot_password_page import ForgotPasswordPage
+from browser_factory import BrowserFactory
 from pages.account_page import AccountPage
-from pages.history_page import HistoryPage
 from pages.constructor_page import ConstructorPage
 from pages.feed_page import FeedPage
+from pages.forgot_password_page import ForgotPasswordPage
+from pages.history_page import HistoryPage
+from pages.login_page import LoginPage
+from pages.register_page import RegisterPage
 
 
 def pytest_addoption(parser):
     parser.addoption(
         "--browser",
         action="store",
-        default="chrome",
-        help="Browser to run tests: chrome or firefox"
+        default="all",
+        choices=["all", "chrome", "firefox"],
+        help="Браузер: chrome, firefox или all",
     )
 
 
-@pytest.fixture(params=["chrome", "firefox"])
-def driver(request):
-    browser_name = request.param
+def pytest_generate_tests(metafunc):
+    if "browser_name" in metafunc.fixturenames:
+        selected = metafunc.config.getoption("--browser")
+        browsers = ["chrome", "firefox"] if selected == "all" else [selected]
+        metafunc.parametrize("browser_name", browsers, scope="function")
 
-    if hasattr(request.config, "getoption"):
-        cmd_browser = request.config.getoption("--browser")
-        if cmd_browser in ["chrome", "firefox"]:
-            browser_name = cmd_browser
 
-    if browser_name == "chrome":
-        options = ChromeOptions()
-        options.add_argument("--window-size=1920,1080")
-        options.add_argument("--disable-gpu")
-        options.add_argument("--no-sandbox")
-        driver = webdriver.Chrome(options=options)
-        driver.implicitly_wait(2)
-        
-    elif browser_name == "firefox":
-        options = FirefoxOptions()
-        options.add_argument("--width=1920")
-        options.add_argument("--height=1080")
-        driver = webdriver.Firefox(options=options)
-        driver.implicitly_wait(2)
-    else:
-        raise ValueError(f"Unsupported browser: {browser_name}")
-
-    yield driver
-    driver.quit()
+@pytest.fixture
+def driver(browser_name):
+    browser = BrowserFactory.create(browser_name)
+    yield browser
+    browser.quit()
 
 
 @pytest.fixture
 def api_client():
     return APIClient()
+
+
+@pytest.fixture
+def test_user(api_client):
+    try:
+        user = api_client.create_test_user()
+        yield user
+    finally:
+        if user and user.get("access_token"):
+            api_client.delete_user(user["access_token"])
+
+
+@pytest.fixture
+def registration_data(api_client):
+    data = {
+        "name": "Test User",
+        "email": f"registration_{random.randint(100000, 99999999)}@example.com",
+        "password": "Password123!",
+    }
+    yield data
+
+    # Удаляем пользователя после теста
+    response = api_client.login_user(data["email"], data["password"])
+    if response.ok:
+        api_client.delete_user(response.json()["accessToken"])
 
 
 @pytest.fixture

@@ -1,24 +1,21 @@
-# pages/account_page.py
-
-from pages.base_page import BasePage
-from pages.locators import AccountPageLocators
 from config import BASE_URL
+from pages.base_page import BasePage
+from pages.locators import AccountPageLocators, HeaderLocators
 
 
 class AccountPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
-        self.url = BASE_URL + "account"
         self.locators = AccountPageLocators()
 
     def open(self):
-        self.open_page(self.url)
+        self.open_page(BASE_URL + "account")
 
-    def click_order_history(self):
-        self.click_element(self.locators.ORDER_HISTORY_LINK)
+    def open_order_history(self):
+        self.click(self.locators.ORDER_HISTORY)
 
-    def click_logout(self):
-        self.click_element(self.locators.LOGOUT_BUTTON)
+    def logout(self):
+        self.click(self.locators.LOGOUT)
 
-    def wait_for_account_page(self):
-        return self.wait_for_url_to_contain("/account")
+    def open_constructor(self):
+        self.click(HeaderLocators.CONSTRUCTOR)

@@ -1,24 +1,18 @@
-# pages/register_page.py
-
+from config import BASE_URL
 from pages.base_page import BasePage
 from pages.locators import RegisterPageLocators
-from config import BASE_URL
 
 
 class RegisterPage(BasePage):
     def __init__(self, driver):
         super().__init__(driver)
-        self.url = BASE_URL + "register"
         self.locators = RegisterPageLocators()
 
     def open(self):
-        self.open_page(self.url)
+        self.open_page(BASE_URL + "register")
 
     def register(self, name, email, password):
-        self.send_keys_to_element(self.locators.NAME_INPUT, name)
-        self.send_keys_to_element(self.locators.EMAIL_INPUT, email)
-        self.send_keys_to_element(self.locators.PASSWORD_INPUT, password)
-        self.click_element(self.locators.REGISTER_BUTTON)
-
-    def click_login_link(self):
-        self.click_element(self.locators.LOGIN_LINK)
+        self.type_text(self.locators.NAME, name)
+        self.type_text(self.locators.EMAIL, email)
+        self.type_text(self.locators.PASSWORD, password)
+        self.click(self.locators.REGISTER_BUTTON)

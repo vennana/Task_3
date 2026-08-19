@@ -1,9 +1,4 @@
-# tests/test_feed.py
-
-import pytest
 import allure
-import time
-from pages.locators import ConstructorPageLocators, FeedPageLocators
 
 
 @allure.feature("Лента заказов")
@@ -11,168 +6,58 @@ class TestFeed:
 
     @allure.story("Просмотр заказов")
     @allure.title("Клик на заказ открывает модальное окно с деталями")
-    def test_order_modal_opens_from_feed(self, driver, feed_page):
+    def test_order_modal_opens(self, feed_page):
         feed_page.open()
-        
-        # Ждем появления заказов
-        try:
-            feed_page.wait_for_element_visible(FeedPageLocators.FIRST_ORDER, timeout=20)
-        except:
-            pytest.skip("Нет заказов в ленте")
-            
-        feed_page.click_element(FeedPageLocators.FIRST_ORDER)
-        modal = feed_page.wait_for_element_visible(FeedPageLocators.ORDER_MODAL, timeout=10)
-        assert modal is not None, "Модальное окно заказа не открылось"
-
-    @allure.story("История заказов")
-    @allure.title("Заказы пользователя отображаются на странице Лента заказов")
-    def test_user_orders_appear_in_feed(self, driver, constructor_page, login_page, feed_page, api_client):
-        email, password, name, access_token = api_client.create_test_user()
-        assert email is not None, "Не удалось создать пользователя через API"
-
-        login_page.open()
-        login_page.login(email, password)
-        assert login_page.wait_for_url_to_contain("/"), "Не удалось авторизоваться"
-
-        constructor_page.open()
-        constructor_page.add_bun_to_order()
-        constructor_page.add_ingredient_to_order(ConstructorPageLocators.SAUCE_ITEM)
-        constructor_page.place_order()
-
-        # Ждем появления номера заказа
-        constructor_page.wait_for_element_visible(ConstructorPageLocators.ORDER_NUMBER_MODAL, timeout=20)
-        order_number = constructor_page.get_order_number()
-        assert order_number != "", "Номер заказа не получен"
-        constructor_page.close_order_modal()
-
-        # Переходим в ленту заказов
-        feed_page.open()
-        feed_page.wait_for_url_to_contain("/feed")
-        
         # Ждем появления заказов в ленте
-        time.sleep(3)
-        feed_page.wait_for_element_visible(FeedPageLocators.ORDER_NUMBER_IN_FEED, timeout=20)
+        feed_page.wait_for_element_visible(feed_page.locators.ORDERS)
+        feed_page.open_first_order()
+        # Проверяем, что модальное окно заказа открылось
+        assert feed_page.order_modal_is_visible(), \
+            "Модальное окно с деталями заказа не открылось"
 
-        order_numbers = feed_page.find_elements(FeedPageLocators.ORDER_NUMBER_IN_FEED)
-        numbers_text = [el.text for el in order_numbers]
-
-        # Проверяем наличие номера заказа
-        found = any(order_number in num for num in numbers_text)
-        assert found, f"Заказ {order_number} не найден в ленте"
-
-        if access_token:
-            api_client.delete_user(access_token)
-
-    @allure.story("Счетчики заказов")
-    @allure.title("При создании нового заказа счётчик Выполнено за всё время увеличивается")
-    def test_completed_total_increases(self, driver, constructor_page, login_page, feed_page, api_client):
-        email, password, name, access_token = api_client.create_test_user()
-        assert email is not None, "Не удалось создать пользователя через API"
-
-        login_page.open()
-        login_page.login(email, password)
-        assert login_page.wait_for_url_to_contain("/"), "Не удалось авторизоваться"
-
+    @allure.story("Просмотр заказов")
+    @allure.title("Заказы пользователя отображаются в Ленте заказов")
+    def test_user_order_appears_in_feed(self, feed_page, api_client, test_user):
+        order_number = api_client.create_order(test_user["access_token"])
         feed_page.open()
-        feed_page.wait_for_url_to_contain("/feed")
-        time.sleep(2)
-        feed_page.wait_for_element_visible(FeedPageLocators.COMPLETED_TOTAL, timeout=15)
+        # Проверяем, что номер заказа появился в ленте
+        assert feed_page.order_number_is_in_feed(order_number), \
+            f"Заказ {order_number} не отображается в ленте заказов"
 
-        total_before = feed_page.get_text(FeedPageLocators.COMPLETED_TOTAL)
-        total_before = int(total_before) if total_before.isdigit() else 0
-
-        constructor_page.open()
-        constructor_page.add_bun_to_order()
-        constructor_page.add_ingredient_to_order(ConstructorPageLocators.SAUCE_ITEM)
-        constructor_page.place_order()
-
-        constructor_page.wait_for_element_visible(ConstructorPageLocators.ORDER_NUMBER_MODAL, timeout=20)
-        constructor_page.close_order_modal()
-
+    @allure.story("Счётчики заказов")
+    @allure.title("Счётчик Выполнено за всё время увеличивается")
+    def test_completed_total_increases(self, feed_page, api_client, test_user):
         feed_page.open()
-        feed_page.wait_for_url_to_contain("/feed")
-        time.sleep(3)
-        feed_page.wait_for_element_visible(FeedPageLocators.COMPLETED_TOTAL, timeout=15)
+        before = feed_page.get_completed_total()
+        api_client.create_order(test_user["access_token"])
+        # Проверяем, что счетчик увеличился
+        assert feed_page.completed_total_increased(before), \
+            f"Счетчик 'Выполнено за всё время' не увеличился: было {before}"
 
-        total_after = feed_page.get_text(FeedPageLocators.COMPLETED_TOTAL)
-        total_after = int(total_after) if total_after.isdigit() else 0
-
-        assert total_after > total_before, \
-            f"Счетчик за все время не увеличился: {total_before} -> {total_after}"
-
-        if access_token:
-            api_client.delete_user(access_token)
-
-    @allure.story("Счетчики заказов")
-    @allure.title("При создании нового заказа счётчик Выполнено за сегодня увеличивается")
-    def test_completed_today_increases(self, driver, constructor_page, login_page, feed_page, api_client):
-        email, password, name, access_token = api_client.create_test_user()
-        assert email is not None, "Не удалось создать пользователя через API"
-
-        login_page.open()
-        login_page.login(email, password)
-        assert login_page.wait_for_url_to_contain("/"), "Не удалось авторизоваться"
-
+    @allure.story("Счётчики заказов")
+    @allure.title("Счётчик Выполнено за сегодня увеличивается")
+    def test_completed_today_increases(self, feed_page, api_client, test_user):
         feed_page.open()
-        feed_page.wait_for_url_to_contain("/feed")
-        time.sleep(2)
-        feed_page.wait_for_element_visible(FeedPageLocators.COMPLETED_TODAY, timeout=15)
-
-        today_before = feed_page.get_text(FeedPageLocators.COMPLETED_TODAY)
-        today_before = int(today_before) if today_before.isdigit() else 0
-
-        constructor_page.open()
-        constructor_page.add_bun_to_order()
-        constructor_page.add_ingredient_to_order(ConstructorPageLocators.SAUCE_ITEM)
-        constructor_page.place_order()
-
-        constructor_page.wait_for_element_visible(ConstructorPageLocators.ORDER_NUMBER_MODAL, timeout=20)
-        constructor_page.close_order_modal()
-
-        feed_page.open()
-        feed_page.wait_for_url_to_contain("/feed")
-        time.sleep(3)
-        feed_page.wait_for_element_visible(FeedPageLocators.COMPLETED_TODAY, timeout=15)
-
-        today_after = feed_page.get_text(FeedPageLocators.COMPLETED_TODAY)
-        today_after = int(today_after) if today_after.isdigit() else 0
-
-        assert today_after > today_before, \
-            f"Счетчик за сегодня не увеличился: {today_before} -> {today_after}"
-
-        if access_token:
-            api_client.delete_user(access_token)
+        before = feed_page.get_completed_today()
+        api_client.create_order(test_user["access_token"])
+        # Проверяем, что счетчик увеличился
+        assert feed_page.completed_today_increased(before), \
+            f"Счетчик 'Выполнено за сегодня' не увеличился: было {before}"
 
     @allure.story("Раздел В работе")
     @allure.title("После оформления заказа его номер появляется в разделе В работе")
-    def test_order_number_appears_in_work_section(self, driver, constructor_page, login_page, feed_page, api_client):
-        email, password, name, access_token = api_client.create_test_user()
-        assert email is not None, "Не удалось создать пользователя через API"
-
+    def test_order_appears_in_work(self, feed_page, constructor_page, login_page, test_user):
         login_page.open()
-        login_page.login(email, password)
-        assert login_page.wait_for_url_to_contain("/"), "Не удалось авторизоваться"
-
+        login_page.login(test_user["email"], test_user["password"])
         constructor_page.open()
-        constructor_page.add_bun_to_order()
-        constructor_page.add_ingredient_to_order(ConstructorPageLocators.SAUCE_ITEM)
+        constructor_page.add_bun()
+        constructor_page.add_sauce()
         constructor_page.place_order()
-
-        constructor_page.wait_for_element_visible(ConstructorPageLocators.ORDER_NUMBER_MODAL, timeout=20)
+        # Ждем появления номера заказа
+        constructor_page.wait_for_element_visible(constructor_page.locators.ORDER_NUMBER_MODAL)
         order_number = constructor_page.get_order_number()
-        assert order_number != "", "Номер заказа не получен"
         constructor_page.close_order_modal()
-
         feed_page.open()
-        feed_page.wait_for_url_to_contain("/feed")
-        time.sleep(3)
-        feed_page.wait_for_element_visible(FeedPageLocators.ORDERS_IN_WORK, timeout=20)
-
-        orders_in_work = feed_page.find_elements(FeedPageLocators.ORDERS_IN_WORK)
-        order_numbers_in_work = [el.text for el in orders_in_work]
-
-        assert order_number in order_numbers_in_work, \
-            f"Заказ {order_number} не найден в разделе 'В работе'"
-
-        if access_token:
-            api_client.delete_user(access_token)
+        # Проверяем, что заказ появился в разделе "В работе"
+        assert feed_page.order_is_in_work(order_number), \
+            f"Заказ {order_number} не появился в разделе 'В работе'"
