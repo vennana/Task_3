@@ -1,2 +1,0 @@
-Register response status: 403
-Register response body: {"success":false,"message":"User already exists"}
