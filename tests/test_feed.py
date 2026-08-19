@@ -8,10 +8,8 @@ class TestFeed:
     @allure.title("Клик на заказ открывает модальное окно с деталями")
     def test_order_modal_opens(self, feed_page):
         feed_page.open()
-        # Ждем появления заказов в ленте
         feed_page.wait_for_element_visible(feed_page.locators.ORDERS)
         feed_page.open_first_order()
-        # Проверяем, что модальное окно заказа открылось
         assert feed_page.order_modal_is_visible(), \
             "Модальное окно с деталями заказа не открылось"
 
@@ -20,7 +18,6 @@ class TestFeed:
     def test_user_order_appears_in_feed(self, feed_page, api_client, test_user):
         order_number = api_client.create_order(test_user["access_token"])
         feed_page.open()
-        # Проверяем, что номер заказа появился в ленте
         assert feed_page.order_number_is_in_feed(order_number), \
             f"Заказ {order_number} не отображается в ленте заказов"
 
@@ -30,7 +27,6 @@ class TestFeed:
         feed_page.open()
         before = feed_page.get_completed_total()
         api_client.create_order(test_user["access_token"])
-        # Проверяем, что счетчик увеличился
         assert feed_page.completed_total_increased(before), \
             f"Счетчик 'Выполнено за всё время' не увеличился: было {before}"
 
@@ -40,7 +36,6 @@ class TestFeed:
         feed_page.open()
         before = feed_page.get_completed_today()
         api_client.create_order(test_user["access_token"])
-        # Проверяем, что счетчик увеличился
         assert feed_page.completed_today_increased(before), \
             f"Счетчик 'Выполнено за сегодня' не увеличился: было {before}"
 
@@ -53,11 +48,11 @@ class TestFeed:
         constructor_page.add_bun()
         constructor_page.add_sauce()
         constructor_page.place_order()
-        # Ждем появления номера заказа
+
         constructor_page.wait_for_element_visible(constructor_page.locators.ORDER_NUMBER_MODAL)
         order_number = constructor_page.get_order_number()
         constructor_page.close_order_modal()
+
         feed_page.open()
-        # Проверяем, что заказ появился в разделе "В работе"
         assert feed_page.order_is_in_work(order_number), \
             f"Заказ {order_number} не появился в разделе 'В работе'"

@@ -10,7 +10,6 @@ class TestNavigation:
         login_page.open()
         login_page.login(test_user["email"], test_user["password"])
         constructor_page.open_account()
-        # Проверяем, что URL содержит /account
         assert constructor_page.wait_for_url_contains("account"), \
             "Не произошел переход в личный кабинет"
 
@@ -21,7 +20,6 @@ class TestNavigation:
         login_page.login(test_user["email"], test_user["password"])
         account_page.open()
         account_page.open_order_history()
-        # Проверяем, что URL содержит /order-history
         assert account_page.wait_for_url_contains("order-history"), \
             "Не произошел переход в историю заказов"
 
@@ -32,7 +30,6 @@ class TestNavigation:
         login_page.login(test_user["email"], test_user["password"])
         account_page.open()
         account_page.logout()
-        # Проверяем, что URL содержит /login
         assert account_page.wait_for_url_contains("login"), \
             "Не произошел выход из аккаунта"
 
@@ -43,7 +40,6 @@ class TestNavigation:
         login_page.login(test_user["email"], test_user["password"])
         account_page.open()
         account_page.open_constructor()
-        # Проверяем, что URL содержит главную страницу
         assert account_page.wait_for_url("/"), \
             "Не произошел переход на страницу конструктора"
 
@@ -52,6 +48,5 @@ class TestNavigation:
     def test_open_feed(self, constructor_page):
         constructor_page.open()
         constructor_page.open_feed()
-        # Проверяем, что URL содержит /feed
         assert constructor_page.wait_for_url_contains("feed"), \
             "Не произошел переход в ленту заказов"

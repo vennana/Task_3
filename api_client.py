@@ -17,23 +17,35 @@ class APIClient:
         self.session = requests.Session()
 
     def register_user(self, email, password, name):
-        return self.session.post(
-            BASE_URL + REGISTER_ENDPOINT,
-            json={"email": email, "password": password, "name": name},
-        )
+        try:
+            return self.session.post(
+                BASE_URL + REGISTER_ENDPOINT,
+                json={"email": email, "password": password, "name": name},
+                timeout=5,
+            )
+        except requests.exceptions.RequestException:
+            return None
 
     def login_user(self, email, password):
-        return self.session.post(
-            BASE_URL + LOGIN_ENDPOINT,
-            json={"email": email, "password": password},
-        )
+        try:
+            return self.session.post(
+                BASE_URL + LOGIN_ENDPOINT,
+                json={"email": email, "password": password},
+                timeout=5,
+            )
+        except requests.exceptions.RequestException:
+            return None
 
     def delete_user(self, access_token):
         if access_token:
-            return self.session.delete(
-                BASE_URL + USER_ENDPOINT,
-                headers={"Authorization": access_token},
-            )
+            try:
+                return self.session.delete(
+                    BASE_URL + USER_ENDPOINT,
+                    headers={"Authorization": access_token},
+                    timeout=5,
+                )
+            except requests.exceptions.RequestException:
+                return None
         return None
 
     def create_test_user(self):
@@ -42,8 +54,11 @@ class APIClient:
         name = "Test User"
         response = self.register_user(email, password, name)
 
+        if response is None:
+            raise Exception("API недоступен")
+
         if response.status_code != 200:
-            raise Exception(f"Failed to create user: {response.status_code} - {response.text}")
+            raise Exception(f"Failed to create user: {response.status_code}")
 
         data = response.json()
         access_token = data.get("accessToken")
@@ -58,18 +73,32 @@ class APIClient:
         }
 
     def get_ingredients(self):
-        response = self.session.get(BASE_URL + INGREDIENTS_ENDPOINT)
-        response.raise_for_status()
-        return response.json()["data"]
+        try:
+            response = self.session.get(BASE_URL + INGREDIENTS_ENDPOINT, timeout=5)
+            response.raise_for_status()
+            return response.json()["data"]
+        except requests.exceptions.RequestException:
+            return []
 
     def create_order(self, access_token):
+        if not access_token:
+            raise Exception("Не передан токен для создания заказа")
+            
         ingredients = self.get_ingredients()
+        if not ingredients:
+            raise Exception("Не удалось получить ингредиенты")
+            
         bun = next(item for item in ingredients if item["type"] == "bun")
         filling = next(item for item in ingredients if item["type"] != "bun")
-        response = self.session.post(
-            BASE_URL + ORDER_ENDPOINT,
-            headers={"Authorization": access_token},
-            json={"ingredients": [bun["_id"], filling["_id"], bun["_id"]]},
-        )
-        response.raise_for_status()
-        return str(response.json()["order"]["number"])
+        
+        try:
+            response = self.session.post(
+                BASE_URL + ORDER_ENDPOINT,
+                headers={"Authorization": access_token},
+                json={"ingredients": [bun["_id"], filling["_id"], bun["_id"]]},
+                timeout=5,
+            )
+            response.raise_for_status()
+            return str(response.json()["order"]["number"])
+        except requests.exceptions.RequestException as e:
+            raise Exception(f"Не удалось создать заказ: {e}")

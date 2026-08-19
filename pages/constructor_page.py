@@ -53,6 +53,13 @@ class ConstructorPage(BasePage):
     def order_number_is_visible(self):
         return self.find_element(self.locators.ORDER_NUMBER_MODAL).is_displayed()
 
+    def is_order_modal_present(self):
+        """Проверяет, присутствует ли модальное окно с номером заказа (без ожидания)"""
+        try:
+            return self.find_element(self.locators.ORDER_NUMBER_MODAL).is_displayed()
+        except:
+            return False
+
     def bun_counter_increased(self, before):
         return self.wait.until(lambda _: self.get_bun_counter() > before)
 

@@ -9,7 +9,6 @@ class TestAuth:
     def test_forgot_password_link(self, login_page):
         login_page.open()
         login_page.open_forgot_password()
-        # Проверяем, что URL содержит /forgot-password
         assert login_page.wait_for_url_contains("forgot-password"), \
             "Страница восстановления пароля не открылась"
 
@@ -18,7 +17,6 @@ class TestAuth:
     def test_recover_password(self, forgot_password_page):
         forgot_password_page.open()
         forgot_password_page.recover_password("test@example.com")
-        # Проверяем, что URL содержит /reset-password
         assert forgot_password_page.wait_for_url_contains("reset-password"), \
             "Не произошел переход на страницу сброса пароля"
 
@@ -29,7 +27,6 @@ class TestAuth:
         forgot_password_page.recover_password("test@example.com")
         forgot_password_page.enter_password("Password123!")
         forgot_password_page.show_password()
-        # Проверяем, что поле пароля стало активным 
         assert forgot_password_page.password_type_is_text(), \
             "Поле пароля не стало активным после нажатия на кнопку показать пароль"
 
@@ -42,7 +39,6 @@ class TestAuth:
             registration_data["email"],
             registration_data["password"],
         )
-        # Проверяем, что после регистрации произошел переход на страницу входа
         assert register_page.wait_for_url_contains("login"), \
             "Не произошел переход на страницу входа после регистрации"
 
@@ -51,6 +47,5 @@ class TestAuth:
     def test_login(self, login_page, test_user):
         login_page.open()
         login_page.login(test_user["email"], test_user["password"])
-        # Проверяем, что пользователь авторизован (видна ссылка на аккаунт)
         assert login_page.is_logged_in(), \
             "Не удалось авторизоваться: ссылка на аккаунт не отображается"

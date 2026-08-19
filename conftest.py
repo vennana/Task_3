@@ -44,12 +44,11 @@ def api_client():
 
 @pytest.fixture
 def test_user(api_client):
-    try:
-        user = api_client.create_test_user()
-        yield user
-    finally:
-        if user and user.get("access_token"):
-            api_client.delete_user(user["access_token"])
+    """Создает тестового пользователя через API"""
+    user = api_client.create_test_user()
+    yield user
+    if user and user.get("access_token"):
+        api_client.delete_user(user["access_token"])
 
 
 @pytest.fixture
@@ -61,10 +60,12 @@ def registration_data(api_client):
     }
     yield data
 
-    # Удаляем пользователя после теста
-    response = api_client.login_user(data["email"], data["password"])
-    if response.ok:
-        api_client.delete_user(response.json()["accessToken"])
+    try:
+        response = api_client.login_user(data["email"], data["password"])
+        if response.ok:
+            api_client.delete_user(response.json()["accessToken"])
+    except:
+        pass
 
 
 @pytest.fixture
